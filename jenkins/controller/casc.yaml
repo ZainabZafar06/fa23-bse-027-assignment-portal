@@ -1,0 +1,48 @@
+jenkins:
+  systemMessage: "CSC418 Assignment 3 | Zainab Zafar | FA23-BSE-027"
+  numExecutors: 0          # the Controller never runs builds itself
+  mode: EXCLUSIVE
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "fa23-bse-027"
+          name: "Zainab Zafar"
+          password: "${JENKINS_ADMIN_PASSWORD}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+  nodes:
+    - permanent:
+        name: "fa23-bse-027-linux"
+        nodeDescription: "Docker agent of FA23-BSE-027"
+        labelString: "fa23-bse-027-linux"
+        numExecutors: 1
+        mode: EXCLUSIVE
+        remoteFS: "/home/jenkins/agent"
+        launcher: "inbound"
+        retentionStrategy: "always"
+unclassified:
+  location:
+    url: "http://localhost:8027/"
+jobs:
+  - script: |
+      pipelineJob('fa23-bse-027-assignment-pipeline') {
+        description('CI for the Assignment Submission Portal - Zainab Zafar (FA23-BSE-027)')
+        properties {
+          pipelineTriggers {
+            triggers { pollSCM { scmpoll_spec('* * * * *') } }
+          }
+        }
+        definition {
+          cpsScm {
+            scriptPath('Jenkinsfile')
+            scm {
+              git {
+                remote { url('${GITHUB_REPO_URL}') }
+                branch('*/main')
+              }
+            }
+          }
+        }
+      }
